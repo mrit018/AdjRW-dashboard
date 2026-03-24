@@ -733,6 +733,23 @@ export async function getDeathSummary(
   return rows[0] ?? { totalDeaths: 0, thisYearDeaths: 0, thisMonthDeaths: 0 };
 }
 
+/**
+ * Get hospital name from opdconfig table.
+ */
+export async function getHospitalName(
+  config: ConnectionConfig
+): Promise<string | null> {
+  const sql = `SELECT hospitalname FROM opdconfig LIMIT 1`;
+  try {
+    const response = await executeSqlViaApi(sql, config);
+    const rows = parseQueryResponse(response, (row) => String(row['hospitalname'] ?? ''));
+    return rows[0] || null;
+  } catch (error) {
+    console.error('Failed to fetch hospital name from opdconfig:', error);
+    return null;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Financial / AdjRW Analytics
 // ---------------------------------------------------------------------------

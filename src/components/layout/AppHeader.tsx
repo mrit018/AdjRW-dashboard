@@ -3,7 +3,7 @@
 // Professional navigation header with icons, user info, and connection status.
 // =============================================================================
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useBmsSessionContext } from '@/contexts/BmsSessionContext';
 import {
@@ -11,9 +11,10 @@ import {
   Copy,
   Check,
   LogOut,
-  Pill,
+  LayoutDashboard,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { getHospitalName } from '@/services/kpiService';
 
 // ---------------------------------------------------------------------------
 // Navigation tab definitions
@@ -26,7 +27,6 @@ interface NavTab {
 }
 
 const NAV_TABS: NavTab[] = [
-  { label: 'คลังยาและเวชภัณฑ์', path: '/', icon: Pill },
   { label: 'AdjRW & การเงิน', path: '/financial', icon: Activity },
 ];
 
@@ -35,9 +35,22 @@ const NAV_TABS: NavTab[] = [
 // ---------------------------------------------------------------------------
 
 export function AppHeader() {
-  const { session, disconnectSession } = useBmsSessionContext();
+  const { session, connectionConfig, disconnectSession } = useBmsSessionContext();
   const location = useLocation();
   const [copied, setCopied] = useState(false);
+  const [dynamicHospitalName, setDynamicHospitalName] = useState<string>('');
+
+  useEffect(() => {
+    if (connectionConfig) {
+      getHospitalName(connectionConfig).then(name => {
+        if (name) {
+          setDynamicHospitalName(name);
+        } else if (session?.userInfo.location) {
+          setDynamicHospitalName(session.userInfo.location);
+        }
+      });
+    }
+  }, [connectionConfig, session]);
 
   const handleCopySessionId = () => {
     if (session?.sessionId) {
@@ -64,10 +77,10 @@ export function AppHeader() {
         </div>
         <div className="flex flex-col">
           <h1 className="text-base font-bold leading-tight tracking-tight text-white">
-            แดชบอร์ด องค์การบริหารส่วนจังหวัดกาญจนบุรี
+            {dynamicHospitalName || 'Hospital Dashboard'}
           </h1>
           <span className="text-[11px] leading-tight text-white/50">
-            ระบบวิเคราะห์ข้อมูลคลังยาและเวชภัณฑ์
+            ระบบวิเคราะห์ข้อมูลสาธารณสุข
           </span>
         </div>
       </div>
